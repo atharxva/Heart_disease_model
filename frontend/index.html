@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Heart Disease Risk Predictor</title>
+    <!-- Import Outfit font from Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #311042 100%);
+            --panel-bg: rgba(30, 41, 59, 0.7);
+            --panel-border: rgba(255, 255, 255, 0.08);
+            --accent-primary: #8b5cf6;
+            --accent-primary-glow: rgba(139, 92, 246, 0.4);
+            --accent-secondary: #ec4899;
+            --accent-success: #10b981;
+            --accent-success-glow: rgba(16, 185, 129, 0.3);
+            --accent-danger: #ef4444;
+            --accent-danger-glow: rgba(239, 68, 68, 0.3);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --input-bg: rgba(15, 23, 42, 0.6);
+            --input-focus-border: #a78bfa;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Outfit', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-main);
+            padding: 2rem 1rem;
+            overflow-x: hidden;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background: var(--panel-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--panel-border);
+            border-radius: 24px;
+            padding: 2.5rem;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3), 
+                        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            animation: fadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .header h1 {
+            font-size: 2.25rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #a78bfa 0%, #f472b6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.025em;
+        }
+
+        .header p {
+            color: var(--text-muted);
+            font-size: 1rem;
+            font-weight: 400;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        @media (max-width: 640px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            .container {
+                padding: 1.5rem;
+            }
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .form-group.full-width {
+            grid-column: span 2;
+        }
+
+        @media (max-width: 640px) {
+            .form-group.full-width {
+                grid-column: span 1;
+            }
+        }
+
+        label {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--text-main);
+            letter-spacing: 0.025em;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            opacity: 0.85;
+        }
+
+        input[type="number"], select {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            background: var(--input-bg);
+            border: 1px solid var(--panel-border);
+            border-radius: 12px;
+            color: var(--text-main);
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        input[type="number"]:focus, select:focus {
+            border-color: var(--input-focus-border);
+            box-shadow: 0 0 0 3px rgba(167, 139, 250, 0.25);
+            background: rgba(15, 23, 42, 0.8);
+        }
+
+        /* Specific checkbox/switch styling */
+        .checkbox-container {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            height: 100%;
+            cursor: pointer;
+            user-select: none;
+            padding-top: 1rem;
+        }
+
+        .checkbox-container input {
+            display: none;
+        }
+
+        .custom-switch {
+            position: relative;
+            width: 48px;
+            height: 24px;
+            background-color: var(--input-bg);
+            border: 1px solid var(--panel-border);
+            border-radius: 12px;
+            transition: background-color 0.2s ease, border-color 0.2s ease;
+        }
+
+        .custom-switch::after {
+            content: '';
+            position: absolute;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background-color: #fff;
+            top: 2px;
+            left: 2px;
+            transition: transform 0.2s ease;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.4);
+        }
+
+        .checkbox-container input:checked + .custom-switch {
+            background-color: var(--accent-primary);
+            border-color: var(--accent-primary);
+        }
+
+        .checkbox-container input:checked + .custom-switch::after {
+            transform: translateX(24px);
+        }
+
+        .checkbox-label {
+            font-size: 0.95rem;
+            color: var(--text-main);
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(135deg, var(--accent-primary) 0%, var(--accent-secondary) 100%);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 4px 12px var(--accent-primary-glow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px var(--accent-primary-glow), 0 0 12px rgba(244, 114, 182, 0.4);
+        }
+
+        .btn-submit:active {
+            transform: translateY(0);
+        }
+
+        .btn-submit:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Result container styling */
+        .result-box {
+            margin-top: 2rem;
+            border-radius: 16px;
+            padding: 1.5rem;
+            display: none;
+            animation: fadeIn 0.4s ease-out;
+            border: 1px solid transparent;
+        }
+
+        .result-box.success {
+            display: block;
+            background: rgba(16, 185, 129, 0.1);
+            border-color: rgba(16, 185, 129, 0.2);
+            box-shadow: 0 4px 20px var(--accent-success-glow);
+        }
+
+        .result-box.danger {
+            display: block;
+            background: rgba(239, 68, 68, 0.1);
+            border-color: rgba(239, 68, 68, 0.2);
+            box-shadow: 0 4px 20px var(--accent-danger-glow);
+        }
+
+        .result-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .result-box.success .result-title {
+            color: #34d399;
+        }
+
+        .result-box.danger .result-title {
+            color: #f87171;
+        }
+
+        .result-desc {
+            font-size: 1rem;
+            color: var(--text-main);
+            line-height: 1.5;
+        }
+
+        .probability-bar-container {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            margin-top: 1rem;
+            overflow: hidden;
+        }
+
+        .probability-bar {
+            height: 100%;
+            border-radius: 4px;
+            width: 0%;
+            transition: width 1s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .result-box.success .probability-bar {
+            background: var(--accent-success);
+        }
+
+        .result-box.danger .probability-bar {
+            background: var(--accent-danger);
+        }
+
+        /* Error box */
+        .error-box {
+            margin-top: 2rem;
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            border-radius: 16px;
+            padding: 1.5rem;
+            color: #f87171;
+            display: none;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        .error-box.show {
+            display: block;
+        }
+
+        .error-title {
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-bottom: 0.25rem;
+        }
+
+        /* Loader animation */
+        .loader {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .loader.show {
+            display: flex;
+        }
+
+        .spinner {
+            width: 24px;
+            height: 24px;
+            border: 3px solid rgba(255, 255, 255, 0.1);
+            border-top-color: var(--accent-primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loader-text {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>Heart Disease Predictor</h1>
+        <p>Enter patient clinical metrics to calculate probability of heart disease</p>
+    </div>
+
+    <form id="predictionForm">
+        <div class="form-grid">
+            <!-- 1. age -->
+            <div class="form-group">
+                <label for="age">Age</label>
+                <input type="number" id="age" name="age" required min="1" max="120" placeholder="e.g. 54">
+            </div>
+
+            <!-- 2. sex -->
+            <div class="form-group">
+                <label for="sex">Sex</label>
+                <select id="sex" name="sex" required>
+                    <option value="" disabled selected>Select sex</option>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                </select>
+            </div>
+
+            <!-- 3. dataset -->
+            <div class="form-group">
+                <label for="dataset">Dataset Source</label>
+                <select id="dataset" name="dataset" required>
+                    <option value="" disabled selected>Select dataset</option>
+                    <option value="Cleveland">Cleveland</option>
+                    <option value="Hungary">Hungary</option>
+                    <option value="Switzerland">Switzerland</option>
+                    <option value="VA Long Beach">VA Long Beach</option>
+                </select>
+            </div>
+
+            <!-- 4. cp -->
+            <div class="form-group">
+                <label for="cp">Chest Pain Type (cp)</label>
+                <select id="cp" name="cp" required>
+                    <option value="" disabled selected>Select chest pain type</option>
+                    <option value="typical angina">typical angina</option>
+                    <option value="atypical angina">atypical angina</option>
+                    <option value="non-anginal">non-anginal</option>
+                    <option value="asymptomatic">asymptomatic</option>
+                </select>
+            </div>
+
+            <!-- 5. trestbps -->
+            <div class="form-group">
+                <label for="trestbps">Resting Blood Pressure (trestbps - mm Hg)</label>
+                <input type="number" id="trestbps" name="trestbps" required min="0" max="300" placeholder="e.g. 130">
+            </div>
+
+            <!-- 6. chol -->
+            <div class="form-group">
+                <label for="chol">Serum Cholesterol (chol - mg/dl)</label>
+                <input type="number" id="chol" name="chol" required min="0" max="800" placeholder="e.g. 250">
+            </div>
+
+            <!-- 7. fbs -->
+            <div class="form-group">
+                <label>Fasting Blood Sugar > 120 mg/dl (fbs)</label>
+                <label class="checkbox-container">
+                    <input type="checkbox" id="fbs" name="fbs">
+                    <span class="custom-switch"></span>
+                    <span class="checkbox-label">Yes, > 120 mg/dl</span>
+                </label>
+            </div>
+
+            <!-- 8. restecg -->
+            <div class="form-group">
+                <label for="restecg">Resting Electrocardiographic Results (restecg)</label>
+                <select id="restecg" name="restecg" required>
+                    <option value="" disabled selected>Select restecg</option>
+                    <option value="normal">normal</option>
+                    <option value="st-t abnormality">st-t abnormality</option>
+                    <option value="lv hypertrophy">lv hypertrophy</option>
+                </select>
+            </div>
+
+            <!-- 9. thalch -->
+            <div class="form-group">
+                <label for="thalch">Max Heart Rate Achieved (thalch)</label>
+                <input type="number" id="thalch" name="thalch" required min="50" max="250" placeholder="e.g. 150">
+            </div>
+
+            <!-- 10. exang -->
+            <div class="form-group">
+                <label>Exercise Induced Angina (exang)</label>
+                <label class="checkbox-container">
+                    <input type="checkbox" id="exang" name="exang">
+                    <span class="custom-switch"></span>
+                    <span class="checkbox-label">Yes</span>
+                </label>
+            </div>
+
+            <!-- 11. oldpeak -->
+            <div class="form-group">
+                <label for="oldpeak">ST Depression (oldpeak)</label>
+                <input type="number" id="oldpeak" name="oldpeak" required step="0.1" min="0" max="10" placeholder="e.g. 1.5">
+            </div>
+
+            <!-- 12. slope -->
+            <div class="form-group">
+                <label for="slope">Slope of Peak Exercise ST Segment</label>
+                <select id="slope" name="slope" required>
+                    <option value="" disabled selected>Select slope</option>
+                    <option value="upsloping">upsloping</option>
+                    <option value="flat">flat</option>
+                    <option value="downsloping">downsloping</option>
+                </select>
+            </div>
+        </div>
+
+        <button type="submit" class="btn-submit" id="submitBtn">Generate Prediction</button>
+    </form>
+
+    <!-- Loader -->
+    <div class="loader" id="loader">
+        <div class="spinner"></div>
+        <div class="loader-text">Analyzing clinical data...</div>
+    </div>
+
+    <!-- Error Box -->
+    <div class="error-box" id="errorBox">
+        <div class="error-title">Network / Server Error</div>
+        <div id="errorMessage">Unable to connect to the backend server. Please verify it is running on port 8000 and CORS is configured correctly.</div>
+    </div>
+
+    <!-- Result Box -->
+    <div class="result-box" id="resultBox">
+        <div class="result-title" id="resultTitle">
+            <!-- Icon and title set dynamically -->
+        </div>
+        <div class="result-desc" id="resultDesc">
+            <!-- Details set dynamically -->
+        </div>
+        <div class="probability-bar-container">
+            <div class="probability-bar" id="probabilityBar"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.getElementById('predictionForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+
+        // 1. Grab element references
+        const loader = document.getElementById('loader');
+        const errorBox = document.getElementById('errorBox');
+        const resultBox = document.getElementById('resultBox');
+        const submitBtn = document.getElementById('submitBtn');
+        const probabilityBar = document.getElementById('probabilityBar');
+
+        // Reset UI state
+        errorBox.classList.remove('show');
+        resultBox.className = 'result-box';
+        submitBtn.disabled = true;
+        loader.classList.add('show');
+
+        // 2. Extract values and format as required
+        const payload = {
+            age: parseFloat(document.getElementById('age').value),
+            sex: document.getElementById('sex').value,
+            dataset: document.getElementById('dataset').value,
+            cp: document.getElementById('cp').value,
+            trestbps: parseFloat(document.getElementById('trestbps').value),
+            chol: parseFloat(document.getElementById('chol').value),
+            fbs: document.getElementById('fbs').checked,
+            restecg: document.getElementById('restecg').value,
+            thalch: parseFloat(document.getElementById('thalch').value),
+            exang: document.getElementById('exang').checked,
+            oldpeak: parseFloat(document.getElementById('oldpeak').value),
+            slope: document.getElementById('slope').value
+        };
+
+        try {
+            // 3. Perform POST request
+            const response = await fetch('http://127.0.0.1:8000/predict', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(payload)
+            });
+
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+
+            const data = await response.json();
+            
+            // 4. Update UI with prediction results
+            loader.classList.remove('show');
+            submitBtn.disabled = false;
+
+            const hasHeartDisease = data.prediction === 1;
+            const probPercent = (data.probability * 100).toFixed(1);
+
+            if (hasHeartDisease) {
+                resultBox.classList.add('danger');
+                document.getElementById('resultTitle').innerHTML = `
+                    <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                    Heart Disease Detected
+                `;
+                document.getElementById('resultDesc').innerText = `Prediction: Heart Disease Detected, Probability: ${probPercent}%`;
+            } else {
+                resultBox.classList.add('success');
+                document.getElementById('resultTitle').innerHTML = `
+                    <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    No Heart Disease Detected
+                `;
+                document.getElementById('resultDesc').innerText = `Prediction: No Heart Disease Detected, Probability: ${probPercent}%`;
+            }
+
+            // Animate probability bar
+            setTimeout(() => {
+                probabilityBar.style.width = `${probPercent}%`;
+            }, 100);
+
+        } catch (error) {
+            console.error('Fetch error:', error);
+            loader.classList.remove('show');
+            submitBtn.disabled = false;
+            
+            // Provide a clear explanation of typical reasons
+            document.getElementById('errorMessage').innerHTML = `
+                Failed to reach the API server: <strong>${error.message}</strong>.<br><br>
+                Please verify that:
+                <ul style="margin-left: 1.5rem; margin-top: 0.5rem;">
+                    <li>Your FastAPI backend is running locally at <code>http://127.0.0.1:8000</code>.</li>
+                    <li>CORS is enabled in your FastAPI application configuration.</li>
+                </ul>
+            `;
+            errorBox.classList.add('show');
+        }
+    });
+</script>
+</body>
+</html>
