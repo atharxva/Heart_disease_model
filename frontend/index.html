@@ -505,6 +505,10 @@
 </div>
 
 <script>
+    // Set this to your deployed Render backend URL when deploying.
+    // Example: 'https://heart-disease-backend.onrender.com/predict'
+    const API_URL = 'https://heart-disease-model-xfwo.onrender.com/predict';
+
     document.getElementById('predictionForm').addEventListener('submit', async function(e) {
         e.preventDefault();
 
@@ -518,10 +522,13 @@
         // Reset UI state
         errorBox.classList.remove('show');
         resultBox.className = 'result-box';
-        submitBtn.disabled = true;
-        loader.classList.add('show');
+        resultBox.style.display = 'none';
 
-        // 2. Extract values and format as required
+        // Show loader and disable submit
+        loader.classList.add('show');
+        submitBtn.disabled = true;
+
+        // 2. Build payload from form input values
         const payload = {
             age: parseFloat(document.getElementById('age').value),
             sex: document.getElementById('sex').value,
@@ -539,7 +546,7 @@
 
         try {
             // 3. Perform POST request
-            const response = await fetch('http://127.0.0.1:8000/predict', {
+            const response = await fetch(API_URL, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'
